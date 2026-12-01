@@ -121,7 +121,7 @@ Van 6 december tot en met 1 januari loopt elk jaar de **Winterrit**:
 
 ## Jaaroverzicht
 
-Vanaf 1 december staat je jaaroverzicht klaar: een reeks kaarten die je kunt doorvegen met de
+Vanaf eerste kerstdag (25 december) staat je jaaroverzicht klaar, en de cockpit wijst je er tot en met 7 januari op. Zolang het jaar loopt, wordt het overzicht steeds bijgewerkt met je ritten tot vandaag. Het is een reeks kaarten die je kunt doorvegen met de
 hoogtepunten van het jaar (gereden km, beste dag en week, langste streak, laden, nieuwe badges,
 level-groei en de vergelijking met een rondje om de aarde). Eerdere jaren vind je terug onder
 **Historie → Jaaroverzichten**. Wil je het eerder zien, gebruik dan **Instellingen → Voorbeeld

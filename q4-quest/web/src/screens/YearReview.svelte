@@ -43,7 +43,7 @@
       error = null;
     } catch (err) {
       error = (err as Error).message.includes('403')
-        ? `Het jaaroverzicht ${year} verschijnt op 1 december.`
+        ? `Het jaaroverzicht ${year} verschijnt op eerste kerstdag (25 december).`
         : `Het jaaroverzicht kon niet worden geladen (${(err as Error).message}).`;
     }
   }
@@ -139,7 +139,7 @@
                 {#if r.running} tot en met vandaag{/if}
               </p>
               {#if data?.preview}
-                <p class="note">Dit is een voorbeeld met de data tot nu toe. Het echte overzicht verschijnt op 1 december.</p>
+                <p class="note">Dit is een voorbeeld met de data tot nu toe. Het echte overzicht verschijnt op eerste kerstdag (25 december).</p>
               {/if}
               <p class="muted small hint">Veeg of gebruik de pijlen →</p>
             {:else if card === 'km'}

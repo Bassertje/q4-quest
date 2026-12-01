@@ -88,6 +88,15 @@ describe('Winterrit API', () => {
     expect((await app.inject({ method: 'PUT', url: '/api/settings', payload: { festiveMode: 'ja' } })).statusCode).toBe(400);
   });
 
+  it('opens the year review on Christmas Day, with the reveal item on the first opening from then', async () => {
+    const dec24 = appAt('2026-12-24T20:00:00');
+    expect((await dec24.inject({ url: '/api/year/2026' })).statusCode).toBe(403);
+    expect((await dec24.inject({ url: '/api/reveal' })).json().items.some((i: { kind: string }) => i.kind === 'yearready')).toBe(false);
+    const dec25 = appAt('2026-12-25T09:00:00');
+    expect((await dec25.inject({ url: '/api/year/2026' })).statusCode).toBe(200);
+    expect((await dec25.inject({ url: '/api/reveal' })).json().items[0]).toMatchObject({ kind: 'yearready', link: { href: '#/jaar/2026' } });
+  });
+
   it('announces the year review on 31 December and wishes a happy new year on 1 January', async () => {
     const dec31 = appAt('2026-12-31T10:00:00');
     const items = (await dec31.inject({ url: '/api/reveal' })).json().items;

@@ -306,7 +306,7 @@ Binnen het evenement vervangen vaste thema-uitdagingen de gewone weekuitdagingen
 
 #### Jaaroverzicht
 - Tijdens en na het evenement staat in het jaaroverzicht een kaart **"Winterrit 2026"**: de gehaalde evenement-badges (iconen), de km tijdens het evenement en het aantal geopende adventsdeurtjes ("X van de 26").
-- Op **31 december** verschijnt bij de eerste keer openen in het reveal-scherm de melding **"Je jaaroverzicht is klaar"** met een knop "Naar je jaaroverzicht" (los van de Feestmodus).
+- Bij de eerste keer openen vanaf **25 december** (als het jaaroverzicht beschikbaar wordt) verschijnt in het reveal-scherm de melding **"Je jaaroverzicht is klaar"** met een knop "Naar je jaaroverzicht" (los van de Feestmodus).
 
 ### API
 - `GET /api/event` (met `?preview=1` voor het voorbeeld): actief evenement, Feestmodus, of er versierd wordt en de adventskalender met de deurtjes.
@@ -436,12 +436,13 @@ Navigatie met de tabs Cockpit, Badges, Historie en Laden (Laden alleen met laads
    - Weergave: Automatisch / Licht / Donker (standaard Automatisch, via `prefers-color-scheme`). De keuze wordt in de database opgeslagen.
    - Navigatie: Boven / Onder / Automatisch (standaard Boven). De keuze wordt in de database opgeslagen.
    - Evenementen: Feestmodus aan/uit en de knop "Voorbeeld Winterrit" (zie Evenementen).
-   - Knop "Voorbeeld jaaroverzicht": toont het jaaroverzicht van het lopende jaar met de data tot nu toe, ook vóór 1 december.
+   - Knop "Voorbeeld jaaroverzicht": toont het jaaroverzicht van het lopende jaar met de data tot nu toe, ook vóór 25 december.
 6. **Jaaroverzicht** (volledig scherm, geen tab)
    - Swipebare kaarten (vegen, pijlen, toetsenbord of stippen): intro, totaal km (en aantal rijdagen), beste dag, beste week, langste streak, aantal laadsessies en geladen kWh, AC/DC-verhouding, Groen (CO₂, liters, bomen), nieuwe badges (met iconen en bonus-XP), level-groei (level aan het begin → nu/eind, met XP en rang), "Rondje aarde"-vergelijking (km ÷ 40.075) en een afsluiter. Kaarten zonder gegevens (bijv. laden zonder laadsensoren) vallen weg.
    - **Deelkaart** als laatste slide: een PNG van 1080×1920, getekend met canvas (geen screenshot-library) in de huisstijl van het actieve thema, pas nadat de fonts geladen zijn. Inhoud: "Q4 Quest" + jaar, grote LCD-weergave van de gereden km dat jaar, een raster met hoogtepunten (beste dag, beste week, langste streak, laadsessies, geladen kWh, AC/DC-verhouding, level en rang aan het eind van het jaar), een rij met CO₂ bespaard, liters niet verbrand en bomen, en de in dat jaar gehaalde badges als pixel-iconen. Niets herleidbaars: geen totale kilometerstand van de auto, geen ritdatums of -tijden. De slide toont een voorbeeld; de knop **Delen** gebruikt `navigator.share` met het bestand als `canShare({ files })` dat ondersteunt, en downloadt anders `q4-quest-<jaar>.png`.
    - Alles per kalenderjaar in de tijdzone van HA. Begon de meting in dat jaar, dan loopt het overzicht vanaf de eerste meting; badges die al bij de eerste meting gehaald waren, tellen niet als nieuw.
-   - Beschikbaar vanaf 1 december van dat jaar; eerdere jaren blijven altijd terug te kijken (lijst "Jaaroverzichten" in Historie). In december (en in januari voor het vorige jaar) staat een melding op de Cockpit.
+   - Beschikbaar vanaf **25 december** (eerste kerstdag) van dat jaar; eerdere jaren blijven altijd terug te kijken (lijst "Jaaroverzichten" in Historie). Van 25 december tot en met 7 januari staat een melding op de Cockpit (tot en met 31 december voor het lopende jaar, daarna voor het vorige jaar).
+   - Zolang het jaar loopt ("tot en met vandaag") wordt het overzicht bij elke opening opnieuw berekend uit de data tot dat moment; vanaf 1 januari is het definitief (tot en met 31 december).
 
 ---
 
@@ -474,7 +475,7 @@ Werk ze op volgorde af. Elke fase eindigt met een werkende, installeerbare versi
 2. **Historie:** dagtotalen, ritblokken, records, het Historie-scherm en de grafieken. → `0.3.0`
 3. **Laden:** laadsessies, kWh-schatting, verbruik en het Laden-scherm. → `0.4.0`
 4. **Badges:** badge-engine met terugwerkende kracht, het Badges-scherm, het reveal-scherm en de seen-vlaggen. → `0.5.0`
-5. **Jaaroverzicht:** een swipebare reeks kaarten met de hoogtepunten van het jaar (zie Schermen → Jaaroverzicht), beschikbaar vanaf 1 december en daarna per jaar terug te kijken, met een voorbeeldknop in Instellingen. → `1.0.0`
+5. **Jaaroverzicht:** een swipebare reeks kaarten met de hoogtepunten van het jaar (zie Schermen → Jaaroverzicht), beschikbaar vanaf 25 december (oorspronkelijk 1 december; verschoven in 1.9.3) en daarna per jaar terug te kijken, met een voorbeeldknop in Instellingen. → `1.0.0`
 
 ## 9. Niet in scope
 Locatie/GPS, meerdere gebruikers of bestuurders, pushmeldingen, iets terugschrijven naar HA, en externe diensten of analytics.

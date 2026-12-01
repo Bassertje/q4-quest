@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { yearReviewBanner } from '../../../game/src/year.ts';
   import { getJson } from '../lib/api';
   import Bar from '../lib/Bar.svelte';
   import { date, km, num1 } from '../lib/format';
@@ -20,11 +21,10 @@
   let years = $state<YearsData | null>(null);
   let showRanks = $state(false);
 
-  /** In December the new overview is announced; in January last year's. */
+  /** From Christmas Day the new overview is announced, until 7 January. */
   const banner = $derived.by(() => {
     if (!years) return null;
-    const month = years.today.slice(5, 7);
-    const wanted = month === '12' ? years.currentYear : month === '01' ? years.currentYear - 1 : null;
+    const wanted = yearReviewBanner(years.today);
     return years.years.find((y) => y.year === wanted && y.available) ?? null;
   });
 

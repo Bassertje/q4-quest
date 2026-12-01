@@ -2,18 +2,28 @@ import { describe, expect, it } from 'vitest';
 import type { BadgeResult } from '../src/badges.ts';
 import type { ChargingSession } from '../src/charging.ts';
 import { dailyTotals } from '../src/distance.ts';
-import { buildYearReview, yearsWithReview } from '../src/year.ts';
+import { buildYearReview, yearsWithReview, yearReviewBanner } from '../src/year.ts';
 
 const at = (iso: string) => Date.parse(iso);
 
 describe('yearsWithReview', () => {
-  it('makes past years available and the current year from 1 December', () => {
-    expect(yearsWithReview('2025-07-13', '2026-11-30')).toEqual([
+  it('makes past years available and the current year from Christmas Day', () => {
+    expect(yearsWithReview('2025-07-13', '2026-12-24')).toEqual([
       { year: 2025, available: true, running: false },
       { year: 2026, available: false, running: true },
     ]);
-    expect(yearsWithReview('2025-07-13', '2026-12-01').at(-1)).toEqual({ year: 2026, available: true, running: true });
-    expect(yearsWithReview(null, '2026-12-01')).toEqual([]);
+    expect(yearsWithReview('2025-07-13', '2026-12-25').at(-1)).toEqual({ year: 2026, available: true, running: true });
+    expect(yearsWithReview(null, '2026-12-25')).toEqual([]);
+  });
+
+  it('announces the overview on the cockpit from 25 December up to and including 7 January', () => {
+    expect(yearReviewBanner('2026-12-24')).toBeNull();
+    expect(yearReviewBanner('2026-12-25')).toBe(2026);
+    expect(yearReviewBanner('2026-12-31')).toBe(2026);
+    expect(yearReviewBanner('2027-01-01')).toBe(2026);
+    expect(yearReviewBanner('2027-01-07')).toBe(2026);
+    expect(yearReviewBanner('2027-01-08')).toBeNull();
+    expect(yearReviewBanner('2027-06-15')).toBeNull();
   });
 });
 
