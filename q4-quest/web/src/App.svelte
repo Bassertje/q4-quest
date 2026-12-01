@@ -35,7 +35,7 @@
   const parseBingoCard = () => Number(location.hash.match(/^#\/laden\/bingo\/(\d+)$/)?.[1] ?? 0) || null;
   let bingoCard = $state<number | null>(parseBingoCard());
 
-  /** Year overview: #/jaar/2026 or #/jaar/2026/voorbeeld (preview before 1 December). */
+  /** Year overview: #/jaar/2026 or #/jaar/2026/voorbeeld (preview before 25 December). */
   const parseYear = () => {
     const m = location.hash.match(/^#\/jaar\/(\d{4})(\/voorbeeld)?$/);
     return m ? { year: Number(m[1]), preview: Boolean(m[2]) } : null;

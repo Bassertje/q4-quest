@@ -31,12 +31,12 @@ export type YearResult =
 
 /**
  * The overview of one year. The current year is only available from
- * 1 December, unless `preview` is set (the "Voorbeeld" button in settings).
+ * 25 December (Christmas Day), unless `preview` is set (the "Voorbeeld" button in settings).
  */
 export function yearResponse(state: GameState, options: Options, year: number, preview: boolean): YearResult {
   const availability = yearsResponse(state).years.find((y) => y.year === year);
   if (!availability) return { status: 404, body: { error: 'no data for this year' } };
-  if (!availability.available && !preview) return { status: 403, body: { error: 'available from 1 December' } };
+  if (!availability.available && !preview) return { status: 403, body: { error: 'available from 25 December' } };
   const review = buildYearReview({
     year,
     odometer: state.odometer,

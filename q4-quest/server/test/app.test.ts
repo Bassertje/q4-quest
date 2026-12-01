@@ -205,7 +205,7 @@ describe('year overview', () => {
     expect(review.charging.sessions).toBeGreaterThan(0);
     expect(review.level.end).toBeGreaterThanOrEqual(review.level.start);
 
-    // Without preview, the current year is only available from 1 December.
+    // Without preview, the current year is only available from 25 December.
     const normal = await app.inject({ url: `/api/year/${years.currentYear}` });
     expect(normal.statusCode).toBe(current.available ? 200 : 403);
   });

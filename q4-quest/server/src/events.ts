@@ -7,6 +7,7 @@ import {
   dayKey,
   eventInstance,
   WINTERRIT,
+  YEAR_REVIEW_FROM,
   type EventInstance,
   type RevealItem,
 } from '../../game/src/index.ts';
@@ -114,13 +115,14 @@ export function openAdventDoor(db: DatabaseSync, state: GameState): OpenResult {
 
 /**
  * Extra reveal items around the turn of the year: "your year review is ready"
- * on 31 December, and fireworks on 1 January (only with the festive mode on).
+ * on the first opening from 25 December (when it becomes available), and
+ * fireworks on 1 January (only with the festive mode on).
  */
 export function eventRevealItems(state: GameState, festive: boolean, seen: Set<string>, yearReviewReady: (year: number) => boolean): RevealItem[] {
   const today = dayKey(state.now, state.timeZone);
   const year = Number(today.slice(0, 4));
   const out: RevealItem[] = [];
-  if (today.slice(5) === '12-31' && yearReviewReady(year) && !seen.has(`yearready:${year}`)) {
+  if (today.slice(5) >= YEAR_REVIEW_FROM && yearReviewReady(year) && !seen.has(`yearready:${year}`)) {
     out.push({
       keys: [`yearready:${year}`],
       kind: 'yearready',

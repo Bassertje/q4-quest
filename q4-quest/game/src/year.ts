@@ -8,8 +8,22 @@ import { EARTH_KM, type TimedValue } from './milestones.ts';
 import type { PeriodRecord } from './records.ts';
 import { dayKey, weekKey, zonedMidnight } from './time.ts';
 
-/** The overview of a year becomes available on this day (month-day) of that year. */
-export const YEAR_REVIEW_FROM = '12-01';
+/** The overview of a year becomes available on this day (month-day) of that year: Christmas Day. */
+export const YEAR_REVIEW_FROM = '12-25';
+/** The cockpit announces the overview until this day (month-day) of the next year. */
+export const YEAR_REVIEW_BANNER_UNTIL = '01-07';
+
+/**
+ * The year whose overview the cockpit announces on a day: the current year
+ * from 25 December, last year's until 7 January, otherwise none.
+ */
+export function yearReviewBanner(today: string): number | null {
+  const year = Number(today.slice(0, 4));
+  const md = today.slice(5);
+  if (md >= YEAR_REVIEW_FROM) return year;
+  if (md <= YEAR_REVIEW_BANNER_UNTIL) return year - 1;
+  return null;
+}
 
 export interface YearAvailability {
   year: number;
@@ -20,7 +34,7 @@ export interface YearAvailability {
 
 /**
  * Every year with data. Past years are always available; the current year
- * from 1 December onwards.
+ * from 25 December (Christmas Day) onwards.
  */
 export function yearsWithReview(firstDay: string | null, today: string): YearAvailability[] {
   if (!firstDay) return [];

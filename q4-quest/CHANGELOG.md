@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.3
+
+- **Jaaroverzicht pas vanaf eerste kerstdag:** het jaaroverzicht van het lopende jaar komt nu beschikbaar op 25 december in plaats van 1 december. De melding op de cockpit blijft staan tot en met 7 januari, en de melding "Je jaaroverzicht is klaar" verschijnt bij de eerste keer openen vanaf 25 december. Wil je eerder kijken, dan kan dat nog steeds via Instellingen → Voorbeeld jaaroverzicht.
+
 ## 1.9.2
 
 - **Op één lading:** je record (de meeste km op één lading) staat nu subtiel bovenaan, met een kroontje. De recordlading heeft ook een klein kroontje in de lijst, en rijd je er met je huidige lading overheen, dan kleurt dat kroontje rood.
