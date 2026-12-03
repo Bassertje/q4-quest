@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.4
+
+- **Opgelost: "×2", "×3" enz. op de Laadbingo-kaart waren onzichtbaar in de lichte modus.** Op afgestempelde vakjes had dat kleine getal een witte kleur, maar het staat in de hoek naast de stempel, dus op een witte achtergrond. Het is nu altijd subtiel grijs, in de lichte en de donkere modus.
+
 ## 1.9.3
 
 - **Jaaroverzicht pas vanaf eerste kerstdag:** het jaaroverzicht van het lopende jaar komt nu beschikbaar op 25 december in plaats van 1 december. De melding op de cockpit blijft staan tot en met 7 januari, en de melding "Je jaaroverzicht is klaar" verschijnt bij de eerste keer openen vanaf 25 december. Wil je eerder kijken, dan kan dat nog steeds via Instellingen → Voorbeeld jaaroverzicht.

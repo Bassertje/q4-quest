@@ -225,9 +225,7 @@
     line-height: 1;
     color: var(--muted);
   }
-  .cell.stamped .times {
-    color: rgba(255, 255, 255, 0.75);
-  }
+  /* The count sits in the corner, next to (not on) the stamp: always the muted text colour. */
   .lines {
     position: absolute;
     inset: 0;
