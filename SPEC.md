@@ -354,7 +354,7 @@ Badges met voortgang zijn te volgen. Elke badge heeft een eigen pixel-icoon (min
 - Eigen scherm op `#/laden/bingo` (eerdere kaarten: `#/laden/bingo/2`), met een terugknop "‹ Laden"; de browser-terugknop werkt. In de navigatie blijft Laden actief.
 - Het 10×10-raster vult de breedte; de getallen blijven leesbaar op 375px (pixel-font met `clamp()`).
 - Afgestreepte vakjes krijgen een pixel-stempel (blokkige schijf) in accentrood met het getal in wit; ★ in goud. De meest recente stempel licht kort op (uit bij `prefers-reduced-motion`).
-- Rechtsonder in elk vakje een klein, gedimd "×N" vanaf N ≥ 2 (all-time teller), zonder het hoofdgetal te verstoren.
+- Rechtsonder in elk vakje een klein, gedimd "×N" vanaf N ≥ 2 (all-time teller), zonder het hoofdgetal te verstoren. Het staat in de hoek naast de stempel en heeft daarom altijd de gedempte tekstkleur (ook op afgestempelde vakjes), zodat het in de lichte én de donkere modus leesbaar is.
 - Een tik op een vakje toont "63% · 4× gestart · eerste keer ma 9 nov" (of "nog niet op deze kaart").
 - Behaalde lijnen worden met een rode lijn over het raster gemarkeerd.
 - Onderaan: het aantal bingo's op deze kaart, het meest gestarte percentage (met aantal), en "Kaart 1" met een kiezer voor eerdere kaarten (zodra er meer dan één kaart is).
