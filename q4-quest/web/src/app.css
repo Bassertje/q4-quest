@@ -362,6 +362,7 @@ button:disabled {
 
 /* ---------- Event decoration (Winterrit), only with html.festive ---------- */
 .festive-snow,
+.festive-ground,
 .festive-lights {
   display: none;
   position: absolute;
@@ -374,15 +375,23 @@ button:disabled {
   display: block;
 }
 /* Light mode: pixel snow behind the header and the odometer. */
-:root.festive[data-theme='light'] .festive-snow {
+:root.festive[data-theme='light'] .festive-snow,
+:root.festive[data-theme='light'] .festive-ground {
   display: block;
+}
+:root.festive[data-theme='light'] .has-ground {
+  padding-bottom: 36px;
 }
 :root.festive[data-theme='light'] .festive-lights {
   display: none;
 }
 @media (prefers-color-scheme: light) {
-  :root.festive:not([data-theme='dark']) .festive-snow {
+  :root.festive:not([data-theme='dark']) .festive-snow,
+  :root.festive:not([data-theme='dark']) .festive-ground {
     display: block;
+  }
+  :root.festive:not([data-theme='dark']) .has-ground {
+    padding-bottom: 36px;
   }
   :root.festive:not([data-theme='dark']) .festive-lights {
     display: none;
@@ -425,6 +434,49 @@ button:disabled {
 .festive-snow i.cross.t2 {
   outline: none;
   --flake: #d5dee9;
+}
+/* A thin layer of pixel snow along the bottom, with a small snowman on it. */
+.festive-ground {
+  top: auto;
+  height: 10px;
+  overflow: visible;
+  background: #eef3f8;
+  box-shadow: inset 0 2px 0 #c3cfdd;
+}
+/* A few pixel bumps on top of the layer. */
+.festive-ground::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -2px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, transparent 0 22px, #c3cfdd 22px 30px, transparent 30px 58px, #c3cfdd 58px 62px);
+}
+.festive-ground .snowman {
+  position: absolute;
+  left: 22px;
+  bottom: 4px;
+  width: 28px;
+  height: 28px;
+}
+.snowman .w {
+  fill: #ffffff;
+}
+.snowman .o {
+  fill: #a7b8cc;
+}
+.snowman .k {
+  fill: #3b4350;
+}
+.snowman .n {
+  fill: #f08a24;
+}
+.snowman .r {
+  fill: var(--accent);
+}
+.snowman .b {
+  fill: #8a6a4a;
 }
 /* The fall distance follows the height of the area (--fall), so every flake stays in view. */
 @keyframes festive-fall {

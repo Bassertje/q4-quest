@@ -3,6 +3,7 @@
 ## 1.9.5
 
 - **Sneeuw beter zichtbaar (Winterrit, lichte modus):** de vlokjes zijn iets groter, hebben zachte blauwgrijze tinten (een paar zijn kleine pixel-sneeuwvlokjes) en er zijn er wat meer. Ze vallen nu over de hele hoogte van de kop en rond de kilometerteller, in plaats van grotendeels buiten beeld. Nog steeds rustig, en uit bij "minder beweging".
+- **Sneeuwpopje:** onderin het kilometerteller-vak ligt nu een dun laagje sneeuw, met daarop een klein pixel-sneeuwpopje met hoge hoed, wortelneus en rode sjaal. Alleen tijdens de Winterrit, in de lichte modus, net als de sneeuw.
 
 ## 1.9.4
 
