@@ -77,7 +77,7 @@
   {/if}
 
   <section class="panel odo">
-    <Snow count={14} />
+    <Snow count={20} />
     <Odometer value={c.odometer} updatedTs={c.odometerTs} />
   </section>
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.5
+
+- **Sneeuw beter zichtbaar (Winterrit, lichte modus):** de vlokjes zijn iets groter, hebben zachte blauwgrijze tinten (een paar zijn kleine pixel-sneeuwvlokjes) en er zijn er wat meer. Ze vallen nu over de hele hoogte van de kop en rond de kilometerteller, in plaats van grotendeels buiten beeld. Nog steeds rustig, en uit bij "minder beweging".
+
 ## 1.9.4
 
 - **Opgelost: "×2", "×3" enz. op de Laadbingo-kaart waren onzichtbaar in de lichte modus.** Op afgestempelde vakjes had dat kleine getal een witte kleur, maar het staat in de hoek naast de stempel, dus op een witte achtergrond. Het is nu altijd subtiel grijs, in de lichte en de donkere modus.
