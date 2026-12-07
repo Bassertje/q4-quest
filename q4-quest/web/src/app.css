@@ -362,6 +362,7 @@ button:disabled {
 
 /* ---------- Event decoration (Winterrit), only with html.festive ---------- */
 .festive-snow,
+.festive-ground,
 .festive-lights {
   display: none;
   position: absolute;
@@ -374,15 +375,23 @@ button:disabled {
   display: block;
 }
 /* Light mode: pixel snow behind the header and the odometer. */
-:root.festive[data-theme='light'] .festive-snow {
+:root.festive[data-theme='light'] .festive-snow,
+:root.festive[data-theme='light'] .festive-ground {
   display: block;
+}
+:root.festive[data-theme='light'] .has-ground {
+  padding-bottom: 36px;
 }
 :root.festive[data-theme='light'] .festive-lights {
   display: none;
 }
 @media (prefers-color-scheme: light) {
-  :root.festive:not([data-theme='dark']) .festive-snow {
+  :root.festive:not([data-theme='dark']) .festive-snow,
+  :root.festive:not([data-theme='dark']) .festive-ground {
     display: block;
+  }
+  :root.festive:not([data-theme='dark']) .has-ground {
+    padding-bottom: 36px;
   }
   :root.festive:not([data-theme='dark']) .festive-lights {
     display: none;
@@ -391,23 +400,101 @@ button:disabled {
 .festive-snow i {
   position: absolute;
   top: -6px;
-  background: #ffffff;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
+  width: 3px;
+  height: 3px;
+  /* Soft blue-grey tones with a thin edge, so the flakes show on white. */
+  --flake: #b3c2d4;
+  background: var(--flake);
   animation: festive-fall linear infinite;
 }
-.festive-snow i.grey {
-  background: #c9ccd1;
-  box-shadow: none;
+.festive-snow i.big {
+  width: 4px;
+  height: 4px;
 }
+/* A small pixel cross (five pixels of 2 px) for a real snowflake feel. */
+.festive-snow i.cross {
+  width: 2px;
+  height: 2px;
+  box-shadow:
+    2px 0 0 var(--flake),
+    -2px 0 0 var(--flake),
+    0 2px 0 var(--flake),
+    0 -2px 0 var(--flake);
+}
+.festive-snow i.t0 {
+  --flake: #c3cfdd;
+}
+.festive-snow i.t1 {
+  --flake: #a7b8cc;
+}
+.festive-snow i.t2 {
+  --flake: #ffffff;
+  outline: 1px solid rgba(60, 80, 110, 0.22);
+}
+.festive-snow i.cross.t2 {
+  outline: none;
+  --flake: #d5dee9;
+}
+/* A thin layer of pixel snow along the bottom, with a small snowman on it. */
+.festive-ground {
+  top: auto;
+  height: 10px;
+  overflow: visible;
+  background: #eef3f8;
+  box-shadow: inset 0 2px 0 #c3cfdd;
+}
+/* A few pixel bumps on top of the layer. */
+.festive-ground::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -2px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, transparent 0 22px, #c3cfdd 22px 30px, transparent 30px 58px, #c3cfdd 58px 62px);
+}
+.festive-ground .snowman {
+  position: absolute;
+  left: 22px;
+  bottom: 4px;
+  width: 28px;
+  height: 28px;
+}
+.snowman .w {
+  fill: #ffffff;
+}
+.snowman .o {
+  fill: #a7b8cc;
+}
+.snowman .k {
+  fill: #3b4350;
+}
+.snowman .n {
+  fill: #f08a24;
+}
+.snowman .r {
+  fill: var(--accent);
+}
+.snowman .b {
+  fill: #8a6a4a;
+}
+/* The fall distance follows the height of the area (--fall), so every flake stays in view. */
 @keyframes festive-fall {
-  from {
+  0% {
     transform: translate(0, 0);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.9;
   }
   50% {
-    transform: translate(6px, 60px);
+    transform: translate(var(--sway), calc(var(--fall) * 0.5));
   }
-  to {
-    transform: translate(0, 130px);
+  88% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(0, var(--fall));
     opacity: 0;
   }
 }

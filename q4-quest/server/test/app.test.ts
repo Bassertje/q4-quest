@@ -5,6 +5,7 @@ import { openDatabase } from '../src/db.ts';
 import { backoffDelay, toWebSocketUrl } from '../src/ha/client.ts';
 import { seedMockData } from '../src/mock/seed.ts';
 import { MOCK_OPTIONS_RAW, parseOptions } from '../src/options.ts';
+import { eventChallengeForWeek } from '../../game/src/index.ts';
 import { ReadingStore } from '../src/readings.ts';
 
 function make(raw: unknown, seed = false) {
@@ -139,8 +140,10 @@ describe('GET /api/charging', () => {
 describe('badges and reveal', () => {
   it('lists badges per category with a counter, without charging badges if not configured', async () => {
     const all = (await make(MOCK_OPTIONS_RAW, true).app.inject({ url: '/api/badges' })).json();
-    expect(all.categories.map((c: { id: string }) => c.id)).toEqual(['rijden', 'laden', 'zuinigheid', 'groen', 'uitdagingen', 'wereldreis', 'legendarisch']);
-    const moon = all.categories.at(-1).badges[0];
+    // "Evenementen" appears once an event (e.g. Winterrit) has started during the measurement.
+    const ids = all.categories.map((c: { id: string }) => c.id);
+    expect(ids.filter((id: string) => id !== 'evenementen')).toEqual(['rijden', 'laden', 'zuinigheid', 'groen', 'uitdagingen', 'wereldreis', 'legendarisch']);
+    const moon = all.categories.find((c: { id: string }) => c.id === 'legendarisch').badges[0];
     expect(moon).toMatchObject({ id: 'moon_trip', name: 'Maanreis', xp: 5000, unlockedTs: null, followable: true });
     expect(moon.progress.target).toBe(384_400);
     expect(all.unlocked).toBeGreaterThan(5);
@@ -151,7 +154,7 @@ describe('badges and reveal', () => {
 
     const odoOnly = (await make({ odometer_entity: 'sensor.my_ev_odometer' }, true).app.inject({ url: '/api/badges' })).json();
     // Without charging or temperature sensors: no charging, CO₂ or temperature badges.
-    expect(odoOnly.categories.map((c: { id: string }) => c.id)).toEqual(['rijden', 'groen', 'uitdagingen', 'wereldreis', 'legendarisch']);
+    expect(odoOnly.categories.map((c: { id: string }) => c.id).filter((id: string) => id !== 'evenementen')).toEqual(['rijden', 'groen', 'uitdagingen', 'wereldreis', 'legendarisch']);
     const odoIds = odoOnly.categories.flatMap((c: { badges: { id: string }[] }) => c.badges.map((b) => b.id));
     expect(odoIds).toContain('never_refuel');
     expect(odoIds).not.toContain('green_start');
@@ -201,8 +204,12 @@ describe('year overview', () => {
     const preview = await app.inject({ url: `/api/year/${years.currentYear}?preview=1` });
     expect(preview.statusCode).toBe(200);
     const review = preview.json().review;
-    expect(review.totalKm).toBeGreaterThan(1000);
-    expect(review.charging.sessions).toBeGreaterThan(0);
+    // Early in January the current year has only a few days of data.
+    expect(review.totalKm).toBeGreaterThan(0);
+    const fullYear = years.years.find((y: { year: number; available: boolean }) => y.year === years.currentYear - 1 && y.available);
+    const mainYear = fullYear && review.totalKm < 1000 ? (await app.inject({ url: `/api/year/${fullYear.year}` })).json().review : review;
+    expect(mainYear.totalKm).toBeGreaterThan(1000);
+    expect(mainYear.charging.sessions).toBeGreaterThan(0);
     expect(review.level.end).toBeGreaterThanOrEqual(review.level.start);
 
     // Without preview, the current year is only available from 25 December.
@@ -221,11 +228,15 @@ describe('weekly challenges, green and temperature', () => {
   it('creates a challenge for the current week and shows it on the cockpit', async () => {
     const { app } = make(MOCK_OPTIONS_RAW, true);
     const c = (await app.inject({ url: '/api/cockpit' })).json().challenge;
-    expect(['km', 'days', 'max_charges', 'consumption', 'cycle_km', 'cycle_range']).toContain(c.type);
-    expect(c.status).toBe('active');
-    expect(c.daysLeft).toBeGreaterThanOrEqual(1);
+    // During an event week (e.g. Winterrit) the themed challenge replaces the normal one.
+    const themed = eventChallengeForWeek(c.week);
+    expect(themed ? [themed.type] : ['km', 'days', 'max_charges', 'consumption', 'cycle_km', 'cycle_range']).toContain(c.type);
+    // Distance and day challenges can already be done mid-week; a normal one is not missed before the
+    // week ends. A themed week can end earlier (Oliebollenweek ends on 1 January), so then anything goes.
+    expect(themed ? ['active', 'done', 'missed'] : ['active', 'done']).toContain(c.status);
+    expect(c.daysLeft).toBeGreaterThanOrEqual(themed ? 0 : 1);
     expect(c.daysLeft).toBeLessThanOrEqual(7);
-    expect(c.xp).toBe(100);
+    expect(c.xp).toBe(themed ? 150 : 100);
     const history = (await app.inject({ url: '/api/history' })).json();
     expect(history.challenges[0].week).toBe(c.week);
   });
@@ -235,7 +246,10 @@ describe('weekly challenges, green and temperature', () => {
     await app.inject({ url: '/api/cockpit' });
     const again = (await app.inject({ url: '/api/history' })).json().challenges;
     expect(again).toHaveLength(1);
-    expect(['km', 'days']).toContain(again[0].type);
+    // A themed event challenge that needs no charging sensors may replace the normal one.
+    const themed = eventChallengeForWeek(again[0].week);
+    const allowed = themed && themed.type !== 'full_charge' ? [themed.type] : ['km', 'days'];
+    expect(allowed).toContain(again[0].type);
   });
 
   it('reports green totals, monthly consumption with temperature, and trip start temperatures', async () => {
@@ -288,7 +302,10 @@ describe('weekly challenges, green and temperature', () => {
   });
 
   it('puts the weekly review first in the reveal once a full week lies behind', async () => {
-    const items = (await make(MOCK_OPTIONS_RAW, true).app.inject({ url: '/api/reveal' })).json().items;
+    const all = (await make(MOCK_OPTIONS_RAW, true).app.inject({ url: '/api/reveal' })).json().items;
+    // Around the turn of the year "year review ready" and "happy new year" come before it, by design.
+    const items = all.filter((i: { kind: string }) => i.kind !== 'yearready' && i.kind !== 'newyear');
+    expect(all.indexOf(items[0])).toBeLessThanOrEqual(2);
     expect(items[0].kind).toBe('week');
     expect(items[0].name).toBe('Vorige week');
     expect(items[0].stats[0].label).toBe('Gereden');

@@ -10,6 +10,7 @@
   import Setup from '../lib/Setup.svelte';
   import AdventCalendar from '../lib/AdventCalendar.svelte';
   import Snow from '../lib/Snow.svelte';
+  import Snowman from '../lib/Snowman.svelte';
   import { eventState, loadEvent } from '../lib/event.svelte';
   import type { CockpitData, YearsData } from '../lib/types';
 
@@ -76,9 +77,10 @@
     </a>
   {/if}
 
-  <section class="panel odo">
-    <Snow count={14} />
+  <section class="panel odo has-ground">
+    <Snow count={20} />
     <Odometer value={c.odometer} updatedTs={c.odometerTs} />
+    <Snowman />
   </section>
 
   <section class="panel">

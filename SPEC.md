@@ -298,7 +298,7 @@ Binnen het evenement vervangen vaste thema-uitdagingen de gewone weekuitdagingen
 - Bij Feestmodus uit blijft de kalender zichtbaar, maar zonder versiering (geen lint op de deurtjes, geen gloed).
 
 #### Versiering (alleen met Feestmodus aan, tijdens het evenement of in het voorbeeld)
-- **Lichte modus:** subtiele pixel-sneeuw (kleine witte en lichtgrijze pixels, laag aantal) achter de kop en de kilometerteller.
+- **Lichte modus:** pixel-sneeuw achter de kop (16 vlokjes) en rond de kilometerteller (20 vlokjes): vierkantjes van 3–4 px en af en toe een klein pixel-kruisje, in zachte blauwgrijze tinten en wit met een dun randje, zodat ze op een witte achtergrond zichtbaar zijn zonder te overheersen. De valafstand volgt de hoogte van het vlak, zodat elk vlokje de hele tijd in beeld is; met een rustige zijwaartse beweging en zacht in- en uitfaden. Onderin het kilometerteller-vak ligt een dun laagje pixelsneeuw met daarop, linksonder, een klein pixel-sneeuwpopje (hoge hoed, wortelneus, rode sjaal in de accentkleur, takjesarmen); het vak wordt daarvoor iets hoger. Het popje staat stil en verschijnt alleen samen met de sneeuw.
 - **Donkere modus:** kleine pixel-lampjes die langzaam knipperen langs de boven- en onderrand van het LCD-scherm, in rood, wit en warm goud `#F2B33D`.
 - Een pixel-kerstmutsje op het stuur-icoon van de Cockpit-tab.
 - **Reveal-scherm:** de pixel-burst wordt kleine pixel-sneeuwvlokjes. Op 1 januari verschijnt bij de eerste keer openen pixel-vuurwerk over het hele scherm met "Gelukkig 2027!" (jaartal dynamisch).

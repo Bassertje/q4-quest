@@ -148,7 +148,7 @@
     </div>
   {/if}
   <header>
-    <Snow count={10} />
+    <Snow count={16} />
     <a class="logo" href="#/">Q4 QUEST</a>
     {#if route === 'instellingen'}
       <a class="icon" href="#/" aria-label="Terug naar de cockpit">
