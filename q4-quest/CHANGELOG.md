@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.6
+
+- **Sneeuw vóór de kop (Winterrit, lichte modus):** de vlokjes in de kop vallen nu vóór het logo en het tandwiel-knopje langs, in plaats van erachter. Klikken op het tandwiel werkt gewoon.
+
 ## 1.9.5
 
 - **Sneeuw beter zichtbaar (Winterrit, lichte modus):** de vlokjes zijn iets groter, hebben zachte blauwgrijze tinten (een paar zijn kleine pixel-sneeuwvlokjes) en er zijn er wat meer. Ze vallen nu over de hele hoogte van de kop en rond de kilometerteller, in plaats van grotendeels buiten beeld. Nog steeds rustig, en uit bij "minder beweging".

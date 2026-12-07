@@ -214,6 +214,10 @@
   .preview-bar button {
     padding: 4px 10px;
   }
+  /* Winterrit: the header snow falls in front of the logo and the settings button (clicks pass through). */
+  header :global(.festive-snow) {
+    z-index: 2;
+  }
   header {
     position: relative;
     display: flex;
