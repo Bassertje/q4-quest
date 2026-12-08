@@ -47,3 +47,19 @@ export async function putJson(path: string, body: unknown): Promise<Response> {
     body: JSON.stringify(body),
   });
 }
+
+/**
+ * "Seen" marks for the reveal are sent in the background, one after another,
+ * so tapping "Verder" never waits for the server. Before asking for new reveal
+ * items, wait for the marks still on their way (seenSettled).
+ */
+let seenQueue: Promise<unknown> = Promise.resolve();
+
+export function markSeenInBackground(keys: string[]): void {
+  if (!keys.length) return;
+  seenQueue = seenQueue.then(() => postJson('seen', { keys })).catch(() => {});
+}
+
+export function seenSettled(): Promise<unknown> {
+  return seenQueue;
+}
