@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { getJson, onLiveUpdate } from './lib/api';
+  import { getJson, onLiveUpdate, seenSettled } from './lib/api';
   import Reveal from './lib/Reveal.svelte';
   import Snow from './lib/Snow.svelte';
   import { eventState, loadEvent, setPreview, watchVisibility } from './lib/event.svelte';
@@ -58,6 +58,8 @@
   async function checkReveal() {
     if (reveal.length) return;
     try {
+      // "Seen" marks still on their way must land first, or the same items come back.
+      await seenSettled();
       const res = await getJson<RevealData>(eventState.preview ? 'reveal?preview=winterrit' : 'reveal');
       reveal = res.items;
       revealTheme = res.theme;
@@ -89,9 +91,19 @@
     void loadEvent();
   });
 
+  /**
+   * On opening, the screen underneath waits for the reveal check: with new items
+   * the reveal comes first and the page is built only after it (no page that
+   * builds and counts up behind the overlay). Without a quick answer the page
+   * shows anyway.
+   */
+  let startup = $state<'checking' | 'reveal' | 'done'>('checking');
+  const STARTUP_WAIT_MS = 2500;
+
   function revealDone() {
     reveal = [];
-    refresh++;
+    if (startup !== 'done') startup = 'done';
+    else refresh++;
   }
 
   onMount(() => {
@@ -113,7 +125,13 @@
         timeZone = s.timeZone;
       })
       .catch(() => {});
-    checkReveal();
+    const giveUp = setTimeout(() => {
+      if (startup === 'checking') startup = 'done';
+    }, STARTUP_WAIT_MS);
+    void checkReveal().then(() => {
+      clearTimeout(giveUp);
+      if (startup === 'checking') startup = reveal.length ? 'reveal' : 'done';
+    });
     getJson<{ navPosition: NavChoice }>('settings')
       .then((s) => {
         if (isNavChoice(s.navPosition)) navChoice = s.navPosition;
@@ -164,7 +182,9 @@
   <Nav route={route === 'bingo' ? 'laden' : route} {charging} position={navPosition} />
 
   <main>
-    {#if route === 'instellingen'}
+    {#if startup !== 'done'}
+      <p class="muted">Laden…</p>
+    {:else if route === 'instellingen'}
       <Settings {refresh} />
     {:else if route === 'badges'}
       <Badges {refresh} {openBadge} />

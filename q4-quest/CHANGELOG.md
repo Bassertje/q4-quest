@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.9.7
+
+- **Adventskalender reageert direct:** het deurtje wiebelt meteen bij een tik en gaat open zodra het is opgeslagen. Eerst wachtte het tot de hele app opnieuw was doorgerekend, wat op een kleine server een paar seconden kon duren.
+- **Vloeiender opstarten met nieuwe badges of Laadbingo-stempels:** het scherm met wat nieuw is komt nu als eerste in beeld, in plaats van dat het cockpitscherm eerst verschijnt en er daarna overheen springt. "Verder" gaat meteen door naar het volgende item; het opslaan als gezien gebeurt op de achtergrond.
+
 ## 1.9.6
 
 - **Sneeuw vóór de kop (Winterrit, lichte modus):** de vlokjes in de kop vallen nu vóór het logo en het tandwiel-knopje langs, in plaats van erachter. Klikken op het tandwiel werkt gewoon.

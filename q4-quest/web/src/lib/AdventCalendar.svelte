@@ -21,12 +21,15 @@
   let error = $state<string | null>(null);
   /** Door whose fact is shown (today's after opening, or an opened one that was tapped). */
   let shown = $state<string | null>(null);
-  /** Doors opened in a preview (not stored). */
-  let previewOpened = $state<Record<string, string>>({});
+  /**
+   * Doors opened here: in a preview (not stored), or just now, before the
+   * refreshed event state arrives. The door opens as soon as the server answers.
+   */
+  let localOpened = $state<Record<string, string>>({});
   let justOpened = $state<string | null>(null);
 
   const doors = $derived(
-    advent.doors.map((d): AdventDoor => (previewOpened[d.day] ? { ...d, opened: true, fact: previewOpened[d.day] } : d)),
+    advent.doors.map((d): AdventDoor => (!d.opened && d.day in localOpened ? { ...d, opened: true, fact: localOpened[d.day] } : d)),
   );
   const shownDoor = $derived(doors.find((d) => d.day === shown && d.opened) ?? null);
   const dayNum = (day: string) => Number(day.slice(8));
@@ -39,7 +42,7 @@
     }
     if (d.day !== advent.today || busy) return;
     if (preview) {
-      previewOpened = { ...previewOpened, [d.day]: advent.previewFact ?? '' };
+      localOpened = { ...localOpened, [d.day]: advent.previewFact ?? '' };
       shown = justOpened = d.day;
       return;
     }
@@ -47,7 +50,12 @@
     try {
       const res = await post('advent/open');
       if (!res.ok && res.status !== 409) throw new Error(`HTTP ${res.status}`);
+      if (res.ok) {
+        const body = (await res.json()) as { fact: string | null };
+        localOpened = { ...localOpened, [d.day]: body.fact ?? '' };
+      }
       shown = justOpened = d.day;
+      // XP, the counter and the stored doors refresh in the background.
       onopened();
     } catch (err) {
       error = (err as Error).message;
@@ -85,6 +93,7 @@
         class="door"
         class:open={d.opened}
         class:today={isToday && !d.opened}
+        class:opening={busy && isToday && !d.opened}
         class:missed={past && !d.opened}
         class:future={d.day > advent.today}
         data-today={isToday ? '' : undefined}
@@ -174,6 +183,22 @@
     color: var(--text);
     box-shadow: var(--glow);
     cursor: pointer;
+  }
+  /* While the server stores the door: a short pixel wiggle, so the tap is felt at once. */
+  .door.opening {
+    animation: door-wiggle 0.36s steps(4, end) infinite;
+  }
+  @keyframes door-wiggle {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+    25% {
+      transform: rotate(-6deg);
+    }
+    75% {
+      transform: rotate(6deg);
+    }
   }
   .door.today .bow {
     opacity: 0.8;

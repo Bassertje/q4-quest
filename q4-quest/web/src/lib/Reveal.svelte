@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { postJson } from './api';
+  import { markSeenInBackground } from './api';
   import PixelIcon from './PixelIcon.svelte';
   import type { RevealItem } from './types';
 
@@ -31,7 +31,8 @@
 
   let index = $state(0);
   let showAll = $state(false);
-  let busy = $state(false);
+  /** Set once the overlay is closed, so a double tap cannot close it twice. */
+  let done = false;
 
   const TITLES: Record<RevealItem['kind'], string> = {
     week: 'Weekterugblik',
@@ -61,18 +62,22 @@
   const date = (ts: number) =>
     new Date(ts).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric', timeZone });
 
-  async function markSeen(list: RevealItem[]) {
-    const keys = list.flatMap((i) => i.keys);
-    if (keys.length) await postJson('seen', { keys }).catch(() => {});
+  /** Marked as seen in the background: the next item shows straight away. */
+  function markSeen(list: RevealItem[]) {
+    markSeenInBackground(list.flatMap((i) => i.keys));
   }
 
-  async function next() {
-    if (busy) return;
-    busy = true;
-    await markSeen([current]);
-    busy = false;
+  function close() {
+    if (done) return;
+    done = true;
+    ondone();
+  }
+
+  function next() {
+    if (done) return;
+    markSeen([current]);
     if (index < items.length - 1) index++;
-    else ondone();
+    else close();
   }
 
   function prev() {
@@ -105,7 +110,7 @@
     drag = null;
     dx = 0;
     if (Math.abs(mx) < SWIPE_PX || Math.abs(mx) < Math.abs(my) * 1.5) return;
-    if (mx < 0) void next();
+    if (mx < 0) next();
     else prev();
   }
 
@@ -117,7 +122,7 @@
   onMount(() => {
     const onKey = (e: KeyboardEvent) => {
       if (showAll) return;
-      if (e.key === 'ArrowRight') void next();
+      if (e.key === 'ArrowRight') next();
       else if (e.key === 'ArrowLeft') prev();
     };
     window.addEventListener('keydown', onKey);
@@ -125,9 +130,9 @@
   });
 
   /** Go to another screen (e.g. the year review) after marking this item as seen. */
-  async function follow(href: string) {
-    await markSeen([current]);
-    ondone();
+  function follow(href: string) {
+    markSeen([current]);
+    close();
     location.hash = href;
   }
 
@@ -135,11 +140,9 @@
     showAll = true;
   }
 
-  async function finish() {
-    busy = true;
-    await markSeen(items.slice(index));
-    busy = false;
-    ondone();
+  function finish() {
+    markSeen(items.slice(index));
+    close();
   }
 </script>
 
@@ -203,12 +206,12 @@
       </div>
       <div class="actions">
         {#if current.link}
-          <button onclick={() => follow(current.link!.href)} disabled={busy}>{current.link.label}</button>
+          <button onclick={() => follow(current.link!.href)}>{current.link.label}</button>
         {/if}
         {#if canShowAll}
           <button onclick={openAll}>Toon alles ({remaining})</button>
         {/if}
-        <button class="primary" onclick={next} disabled={busy}>{remaining > 0 ? 'Verder' : 'Klaar'}</button>
+        <button class="primary" onclick={next}>{remaining > 0 ? 'Verder' : 'Klaar'}</button>
       </div>
     </div>
   {:else}
@@ -228,7 +231,7 @@
         {/each}
       </ul>
       <div class="actions">
-        <button class="primary" onclick={finish} disabled={busy}>Klaar</button>
+        <button class="primary" onclick={finish}>Klaar</button>
       </div>
     </div>
   {/if}
