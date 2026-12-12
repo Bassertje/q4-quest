@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.0
+
+- **Gemiste adventsdeurtjes inhalen:** een deurtje van een eerdere dag dat je niet opende, kun je nu alsnog openen. Je krijgt het weetje van die dag te zien, met "ingehaald, geen XP": de 10 XP blijven voor wie het op de dag zelf opent. Toekomstige deurtjes blijven dicht.
+
 ## 1.9.7
 
 - **Adventskalender reageert direct:** het deurtje wiebelt meteen bij een tik en gaat open zodra het is opgeslagen. Eerst wachtte het tot de hele app opnieuw was doorgerekend, wat op een kleine server een paar seconden kon duren.

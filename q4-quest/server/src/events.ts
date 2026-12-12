@@ -1,6 +1,8 @@
 import type { DatabaseSync } from 'node:sqlite';
 import {
+  ADVENT_XP,
   activeEvent,
+  adventDoorXp,
   adventDays,
   adventFact,
   adventVisible,
@@ -27,6 +29,10 @@ export interface AdventDoorView {
   opened: boolean;
   /** The fact behind an opened door. */
   fact: string | null;
+  /** Opened after its own day ("ingehaald"): no XP. */
+  late: boolean;
+  /** XP the door gave (10 on its own day, 0 when caught up later; 0 while closed). */
+  xp: number;
 }
 
 export interface EventResponse {
@@ -84,7 +90,8 @@ export function eventResponse(state: GameState, festive: boolean, preview: boole
       today: adventToday,
       doors: adventDays(year).map((day) => {
         const d = preview ? undefined : opened.get(day);
-        return { day, opened: d !== undefined, fact: d?.fact ?? null };
+        const late = d !== undefined && adventDoorXp(day, dayKey(d.openedTs, state.timeZone)) === 0;
+        return { day, opened: d !== undefined, fact: d?.fact ?? null, late, xp: d === undefined || late ? 0 : ADVENT_XP };
       }),
       previewFact: preview ? factFor(state, adventToday) : null,
     };
@@ -101,16 +108,25 @@ export function eventResponse(state: GameState, festive: boolean, preview: boole
 
 export type OpenResult = { status: 200; body: AdventDoorView } | { status: 400 | 409; body: { error: string } };
 
-/** Open today's advent door (only on that day). Stores the fact; the 10 XP follow from the stored door. */
-export function openAdventDoor(db: DatabaseSync, state: GameState): OpenResult {
+/**
+ * Open an advent door: today's (10 XP) or a missed one from earlier this
+ * December (caught up: the fact only, no XP). Future doors stay closed. Stores
+ * the fact; the XP follow from the stored door and the day it was opened.
+ */
+export function openAdventDoor(db: DatabaseSync, state: GameState, requested?: string): OpenResult {
   if (state.setupNeeded) return { status: 400, body: { error: 'setup needed' } };
-  const day = dayKey(state.now, state.timeZone);
-  if (!adventVisible(day)) return { status: 400, body: { error: 'the advent calendar is closed today' } };
+  const today = dayKey(state.now, state.timeZone);
+  if (!adventVisible(today)) return { status: 400, body: { error: 'the advent calendar is closed today' } };
+  const day = requested ?? today;
+  if (!adventDays(Number(today.slice(0, 4))).includes(day) || day > today) {
+    return { status: 400, body: { error: 'only today\'s door or a missed one can be opened' } };
+  }
   const existing = state.adventDoors.find((d) => d.day === day);
   if (existing) return { status: 409, body: { error: 'already opened' } };
   const fact = factFor(state, day);
   db.prepare('INSERT OR IGNORE INTO advent_doors (day, opened_ts, fact) VALUES (?, ?, ?)').run(day, state.now, fact);
-  return { status: 200, body: { day, opened: true, fact } };
+  const xp = adventDoorXp(day, today);
+  return { status: 200, body: { day, opened: true, fact, late: xp === 0, xp } };
 }
 
 /**

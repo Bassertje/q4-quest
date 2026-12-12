@@ -219,6 +219,14 @@ export function adventDays(year: number): string[] {
   return out;
 }
 
+/**
+ * XP for an opened door: the full amount when opened on its own day, none when
+ * a missed door is opened later ("ingehaald": only the fact).
+ */
+export function adventDoorXp(day: string, openedDay: string): number {
+  return openedDay <= day ? ADVENT_XP : 0;
+}
+
 /** Whether the advent calendar is shown on a day (6–31 December). */
 export function adventVisible(day: string): boolean {
   return day.slice(5, 7) === '12' && Number(day.slice(8)) >= ADVENT_FIRST_DAY;

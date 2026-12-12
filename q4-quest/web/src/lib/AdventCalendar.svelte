@@ -1,13 +1,14 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { post } from './api';
+  import { postJson } from './api';
   import PixelIcon from './PixelIcon.svelte';
   import type { AdventDoor, EventData } from './types';
 
   /**
    * Advent calendar (6–31 December): a horizontally scrolling row of pixel doors
-   * with today in view. Only today's door can be opened (10 XP, stored); missed
-   * days stay closed. In a preview the door opens in the browser only.
+   * with today in view. Today's door gives 10 XP; a missed door from earlier can
+   * still be opened for its fact, without XP. Future doors stay closed. In a
+   * preview the doors open in the browser only.
    */
   let {
     advent,
@@ -25,11 +26,16 @@
    * Doors opened here: in a preview (not stored), or just now, before the
    * refreshed event state arrives. The door opens as soon as the server answers.
    */
-  let localOpened = $state<Record<string, string>>({});
+  let localOpened = $state<Record<string, { fact: string; late: boolean }>>({});
   let justOpened = $state<string | null>(null);
+  /** The door being stored right now (wiggles until the server answers). */
+  let opening = $state<string | null>(null);
 
   const doors = $derived(
-    advent.doors.map((d): AdventDoor => (!d.opened && d.day in localOpened ? { ...d, opened: true, fact: localOpened[d.day] } : d)),
+    advent.doors.map((d): AdventDoor => {
+      const local = d.opened ? undefined : localOpened[d.day];
+      return local ? { ...d, opened: true, fact: local.fact, late: local.late, xp: local.late ? 0 : 10 } : d;
+    }),
   );
   const shownDoor = $derived(doors.find((d) => d.day === shown && d.opened) ?? null);
   const dayNum = (day: string) => Number(day.slice(8));
@@ -40,19 +46,22 @@
       shown = shown === d.day ? null : d.day;
       return;
     }
-    if (d.day !== advent.today || busy) return;
+    // Today's door and missed doors can be opened; future doors stay closed.
+    if (d.day > advent.today || busy) return;
+    const late = d.day < advent.today;
     if (preview) {
-      localOpened = { ...localOpened, [d.day]: advent.previewFact ?? '' };
+      localOpened = { ...localOpened, [d.day]: { fact: advent.previewFact ?? '', late } };
       shown = justOpened = d.day;
       return;
     }
     busy = true;
+    opening = d.day;
     try {
-      const res = await post('advent/open');
+      const res = await postJson('advent/open', { day: d.day });
       if (!res.ok && res.status !== 409) throw new Error(`HTTP ${res.status}`);
       if (res.ok) {
-        const body = (await res.json()) as { fact: string | null };
-        localOpened = { ...localOpened, [d.day]: body.fact ?? '' };
+        const body = (await res.json()) as { fact: string | null; late: boolean };
+        localOpened = { ...localOpened, [d.day]: { fact: body.fact ?? '', late: body.late } };
       }
       shown = justOpened = d.day;
       // XP, the counter and the stored doors refresh in the background.
@@ -61,6 +70,7 @@
       error = (err as Error).message;
     } finally {
       busy = false;
+      opening = null;
     }
   }
 
@@ -93,12 +103,12 @@
         class="door"
         class:open={d.opened}
         class:today={isToday && !d.opened}
-        class:opening={busy && isToday && !d.opened}
+        class:opening={opening === d.day && !d.opened}
         class:missed={past && !d.opened}
         class:future={d.day > advent.today}
         data-today={isToday ? '' : undefined}
-        disabled={!d.opened && !isToday}
-        aria-label="{dayNum(d.day)} december{d.opened ? ', open' : isToday ? ', vandaag: tik om te openen' : past ? ', gemist' : ''}"
+        disabled={d.day > advent.today}
+        aria-label="{dayNum(d.day)} december{d.opened ? (d.late ? ', ingehaald' : ', open') : isToday ? ', vandaag: tik om te openen' : past ? ', gemist: tik om in te halen, zonder XP' : ''}"
         onclick={() => tap(d)}
       >
         {#if d.opened}
@@ -112,11 +122,21 @@
   </div>
   {#if shownDoor}
     <div class="explain fact" role="status">
-      <p><strong>{dayNum(shownDoor.day)} december</strong>{preview ? ' · voorbeeld, geen XP' : justOpened === shownDoor.day ? ' · +10 XP' : ''}</p>
+      <p>
+        <strong>{dayNum(shownDoor.day)} december</strong>{preview
+          ? ' · voorbeeld, geen XP'
+          : shownDoor.late
+            ? ' · ingehaald, geen XP'
+            : justOpened === shownDoor.day
+              ? ' · +10 XP'
+              : ''}
+      </p>
       <p>{shownDoor.fact}</p>
     </div>
   {:else if doors.some((d) => d.day === advent.today && !d.opened)}
     <p class="muted small hint">Tik op het deurtje van vandaag.</p>
+  {:else if doors.some((d) => d.day < advent.today && !d.opened)}
+    <p class="muted small hint">Gemiste deurtjes kun je nog openen, alleen zonder XP.</p>
   {/if}
   {#if error}<p class="muted small">Het deurtje kon niet worden geopend ({error}).</p>{/if}
 </section>
@@ -208,8 +228,15 @@
     background: var(--panel);
     cursor: pointer;
   }
+  /* Missed: dimmed, but still tappable (caught up without XP). */
   .door.missed {
     opacity: 0.45;
+    cursor: pointer;
+  }
+  .door.missed:hover,
+  .door.missed:focus-visible,
+  .door.missed.opening {
+    opacity: 0.8;
   }
   .door.future {
     opacity: 0.7;

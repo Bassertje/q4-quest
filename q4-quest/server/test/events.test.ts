@@ -67,6 +67,27 @@ describe('Winterrit API', () => {
     expect(reveal.items.some((i: { name: string }) => i.name.startsWith('Adventskalender'))).toBe(false);
   });
 
+  it('lets a missed door be opened later for the fact only, never a future one', async () => {
+    const app = appAt('2026-12-20T09:00:00');
+    const before = (await app.inject({ url: '/api/badges' })).json().bonusXp;
+    const late = await app.inject({ method: 'POST', url: '/api/advent/open', payload: { day: '2026-12-15' } });
+    expect(late.statusCode).toBe(200);
+    expect(late.json()).toMatchObject({ day: '2026-12-15', opened: true, late: true, xp: 0, fact: expect.any(String) });
+    expect((await app.inject({ method: 'POST', url: '/api/advent/open', payload: { day: '2026-12-15' } })).statusCode).toBe(409);
+    // A future door and a day outside the calendar stay closed; a malformed day is refused.
+    for (const day of ['2026-12-21', '2026-12-05', '2025-12-15']) {
+      expect((await app.inject({ method: 'POST', url: '/api/advent/open', payload: { day } })).statusCode).toBe(400);
+    }
+    expect((await app.inject({ method: 'POST', url: '/api/advent/open', payload: { day: 15 } })).statusCode).toBe(400);
+    // Today's door still gives its 10 XP; the caught-up one gives none.
+    const today = (await app.inject({ method: 'POST', url: '/api/advent/open', payload: { day: '2026-12-20' } })).json();
+    expect(today).toMatchObject({ late: false, xp: 10 });
+    expect((await app.inject({ url: '/api/badges' })).json().bonusXp).toBe(before + 10);
+    const doors = (await app.inject({ url: '/api/event' })).json().advent.doors;
+    expect(doors.find((d: { day: string }) => d.day === '2026-12-15')).toMatchObject({ opened: true, late: true, xp: 0 });
+    expect(doors.find((d: { day: string }) => d.day === '2026-12-20')).toMatchObject({ opened: true, late: false, xp: 10 });
+  });
+
   it('replaces the weekly challenge with the themed one and lists the event badges', async () => {
     const app = appAt('2026-12-15T12:00:00');
     const ch = (await app.inject({ url: '/api/cockpit' })).json().challenge;
