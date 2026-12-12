@@ -308,6 +308,9 @@ export interface AdventDoor {
   day: string;
   opened: boolean;
   fact: string | null;
+  /** Opened after its own day ("ingehaald"): no XP. */
+  late: boolean;
+  xp: number;
 }
 
 export interface EventData {

@@ -6,6 +6,7 @@ import { dailyTotals } from '../src/distance.ts';
 import {
   activeEvent,
   adventDays,
+  adventDoorXp,
   adventFact,
   adventVisible,
   eventChallengeForWeek,
@@ -231,6 +232,11 @@ describe('Winterrit badges', () => {
 });
 
 describe('advent calendar', () => {
+  it('gives 10 XP on the door\'s own day and none when a missed door is caught up', () => {
+    expect(adventDoorXp('2026-12-12', '2026-12-12')).toBe(10);
+    expect(adventDoorXp('2026-12-08', '2026-12-12')).toBe(0);
+  });
+
   it('has 26 doors from 6 to 31 December', () => {
     const days = adventDays(2026);
     expect(days).toHaveLength(26);

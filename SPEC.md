@@ -293,7 +293,7 @@ Binnen het evenement vervangen vaste thema-uitdagingen de gewone weekuitdagingen
 
 #### Adventskalender (cockpit)
 - Kaart **"Adventskalender"** direct onder de weekuitdaging, alleen zichtbaar van 6 tot en met 31 december: een horizontaal scrollbare rij van 26 pixel-deurtjes (6–31), waarbij vandaag in het midden in beeld staat. De pagina zelf scrolt nooit horizontaal.
-- Alleen het deurtje van vandaag gaat open bij een tik, en alleen op die dag. Het toont een kort weetje op basis van de eigen data of de Wereldreis-afstanden (bijv. "Deze maand reed je al net zo ver als van Amsterdam naar Rome"), deterministisch per dag, en levert **10 XP** op. Bij de tik wiebelt het deurtje kort; het gaat open met het weetje zodra de server het heeft opgeslagen, en XP en teller verversen daarna op de achtergrond. Een geopend deurtje toont een cadeautje; een tik toont het weetje opnieuw. Gemiste dagen blijven dicht, zonder straf.
+- Alleen het deurtje van vandaag gaat open bij een tik, en alleen op die dag. Het toont een kort weetje op basis van de eigen data of de Wereldreis-afstanden (bijv. "Deze maand reed je al net zo ver als van Amsterdam naar Rome"), deterministisch per dag, en levert **10 XP** op. Bij de tik wiebelt het deurtje kort; het gaat open met het weetje zodra de server het heeft opgeslagen, en XP en teller verversen daarna op de achtergrond. Een geopend deurtje toont een cadeautje; een tik toont het weetje opnieuw. Een **gemist deurtje** (een eerdere dag in december die je niet opende) kun je later nog openen: je ziet het weetje van die dag, met "· ingehaald, geen XP", maar het levert **geen XP** op. Of een deurtje is ingehaald, volgt uit de dag waarop het is geopend (geen extra kolom nodig). Gemiste deurtjes blijven gedimd zolang ze dicht zijn; toekomstige deurtjes blijven dicht. Is het deurtje van vandaag al open en zijn er nog gemiste, dan staat onder de kalender "Gemiste deurtjes kun je nog openen, alleen zonder XP."
 - Opgeslagen in de database (tabel `advent_doors`: dag, moment, weetje; migratie 8). De XP telt mee voor het level, maar deurtjes verschijnen niet als badge, in het reveal-scherm of in de tijdlijn.
 - Bij Feestmodus uit blijft de kalender zichtbaar, maar zonder versiering (geen lint op de deurtjes, geen gloed).
 
@@ -310,7 +310,7 @@ Binnen het evenement vervangen vaste thema-uitdagingen de gewone weekuitdagingen
 
 ### API
 - `GET /api/event` (met `?preview=1` voor het voorbeeld): actief evenement, Feestmodus, of er versierd wordt en de adventskalender met de deurtjes.
-- `POST /api/advent/open`: opent het deurtje van vandaag (400 buiten 6–31 december, 409 als het al open is).
+- `POST /api/advent/open`: opent het deurtje van vandaag, of met `{ day }` een gemist deurtje van eerder deze maand (zonder XP). Antwoord: dag, weetje, `late` en `xp`. 400 buiten 6–31 december, voor een toekomstige of ongeldige dag; 409 als het al open is. In `GET /api/event` heeft elk deurtje ook `late` en `xp`.
 - `GET /api/reveal` geeft ook `theme: 'winter' | null`; `?preview=winterrit` geeft voorbeelditems zonder seen-keys.
 
 ## 5. Laadbingo

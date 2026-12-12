@@ -119,9 +119,14 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     return eventResponse(state(), readSettings(deps.db).festiveMode, preview);
   });
 
-  app.post('/api/advent/open', async (_req, reply) => {
-    const result = openAdventDoor(deps.db, state());
-    if (result.status === 200) cache.invalidate(); // the door's 10 XP count from now on
+  app.post('/api/advent/open', async (req, reply) => {
+    // Optional { day }: a missed door from earlier this December (no XP). Without it: today's door.
+    const day = (req.body as { day?: unknown } | null)?.day;
+    if (day !== undefined && (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day))) {
+      return reply.code(400).send({ error: 'day must be YYYY-MM-DD' });
+    }
+    const result = openAdventDoor(deps.db, state(), day);
+    if (result.status === 200) cache.invalidate(); // the door counts from now on (XP only on its own day)
     return reply.code(result.status).send(result.body);
   });
 

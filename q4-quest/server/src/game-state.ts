@@ -1,5 +1,6 @@
 import type { DatabaseSync } from 'node:sqlite';
 import {
+  adventDoorXp,
   buildCockpit,
   buildWeekReview,
   dailyTemperatures,
@@ -83,20 +84,25 @@ export function readAdventDoors(db: DatabaseSync): AdventDoor[] {
   );
 }
 
-/** Opened advent doors as internal "badges", so their 10 XP counts for the level. */
-export function adventBonusBadges(doors: AdventDoor[]): BadgeResult[] {
-  return doors.map((d) => ({
-    id: `advent_${d.day}`,
-    name: `Adventskalender ${Number(d.day.slice(8))} december`,
-    description: d.fact,
-    hint: d.fact,
-    category: 'advent',
-    xp: ADVENT_XP,
-    hidden: true,
-    icon: 'gift',
-    unlockedTs: d.openedTs,
-    progress: null,
-  }));
+/**
+ * Opened advent doors as internal "badges", so their 10 XP counts for the level.
+ * Doors opened after their own day (caught up) give no XP and are left out.
+ */
+export function adventBonusBadges(doors: AdventDoor[], timeZone: string): BadgeResult[] {
+  return doors
+    .filter((d) => adventDoorXp(d.day, dayKey(d.openedTs, timeZone)) > 0)
+    .map((d) => ({
+      id: `advent_${d.day}`,
+      name: `Adventskalender ${Number(d.day.slice(8))} december`,
+      description: d.fact,
+      hint: d.fact,
+      category: 'advent',
+      xp: ADVENT_XP,
+      hidden: true,
+      icon: 'gift',
+      unlockedTs: d.openedTs,
+      progress: null,
+    }));
 }
 
 /**
@@ -215,7 +221,7 @@ export function computeGameState(
           available: availableRequirements(options),
         })),
         ...challengeBonusBadges(challenges),
-        ...adventBonusBadges(adventDoors),
+        ...adventBonusBadges(adventDoors, timeZone),
         ...bingoBonusBadges(bingo),
       ];
   // The timeline includes badges, and their bonus XP dates the level-ups.

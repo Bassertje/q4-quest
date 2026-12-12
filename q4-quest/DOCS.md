@@ -114,7 +114,7 @@ Van 6 december tot en met 1 januari loopt elk jaar de **Winterrit**:
 - Zeven evenement-badges met het jaartal erin, alleen tijdens de Winterrit te halen, in de categorie
   **Evenementen**.
 - Een **adventskalender** op de cockpit: open elke dag (6–31 december) het deurtje van vandaag voor een
-  weetje en 10 XP. Gemiste dagen blijven dicht.
+  weetje en 10 XP. Een gemist deurtje kun je later nog openen voor het weetje, maar zonder XP.
 - Versiering (sneeuw, lampjes, een kerstmutsje en vuurwerk op 1 januari). Zet die uit met
   **Instellingen → Evenementen → Feestmodus**; uitdagingen en badges werken dan gewoon door.
 - Met **Voorbeeld Winterrit** zie je het alvast, zonder dat er iets wordt opgeslagen.
